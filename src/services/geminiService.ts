@@ -1,8 +1,15 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+function getAI() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
+    throw new Error("GEMINI_API_KEY is missing. Please set it in your environment variables.");
+  }
+  return new GoogleGenAI({ apiKey });
+}
 
 export async function getTrendingProducts(budget: string, category?: string) {
+  const ai = getAI();
   const prompt = `Act as an Indian Dropshipping Expert.
 Suggest 5 to 10 trending products for a dropshipping/reselling business in India.
 Budget: ${budget} (approximate, allow variation).
@@ -43,6 +50,7 @@ Return a JSON list of products.`;
 }
 
 export async function generateProductContent(productLink: string) {
+  const ai = getAI();
   const prompt = `Act as an Indian Instagram Marketing Expert for reselling business.
 The user provided a product link: ${productLink}.
 Based on this product, generate high-converting content for Instagram.

@@ -242,13 +242,34 @@ export default function App() {
   const [products, setProducts] = useState<any[]>([]);
   const [content, setContent] = useState<any>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [initError, setInitError] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
+    try {
+      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+      });
+      return () => unsubscribe();
+    } catch (e) {
+      console.error("Firebase init error:", e);
+      setInitError("Firebase failed to initialize. Check your configuration.");
+    }
   }, []);
+
+  if (initError) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center">
+        <div className="bg-white p-8 rounded-[2rem] shadow-xl max-w-md border border-slate-200">
+          <div className="w-16 h-16 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Zap size={32} />
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900 mb-4">Configuration Error</h1>
+          <p className="text-slate-600 mb-6">{initError}</p>
+          <p className="text-sm text-slate-400">If you are on Netlify, make sure you've added your environment variables.</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleLogin = async () => {
     try {

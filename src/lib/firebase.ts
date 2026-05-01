@@ -3,9 +3,20 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/
 import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
+let app;
+try {
+  app = initializeApp(firebaseConfig);
+} catch (e) {
+  console.error("Firebase failed to initialize:", e);
+  // Create a dummy app or handle gracefully in components
+  app = {
+    options: {},
+    name: '[DEFAULT]',
+    automaticDataCollectionEnabled: false
+  } as any;
+}
 export const auth = getAuth(app);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app, (firebaseConfig as any).firestoreDatabaseId);
 
 const googleProvider = new GoogleAuthProvider();
 
